@@ -22,11 +22,16 @@ run_app <- function(
     future::plan(future::multicore, workers = 2)
   }
 
-  # check files exist before starting app
-  # TODO: consider more rigorous checks, e.g. specific files exist, or number of files
-  if (!dir.exists(file.path("app_data"))) {
+  if (!"APP_DATA_DOWNLOADED" %in% names(Sys.getenv())) {
     cat("Initialising data directory...\n")
     get_all_data_files()
+    if (is_local()) {
+      cat("Setting APP_DATA_DOWNLOADED environment variable in .Renviron\n")
+      update_renviron("APP_DATA_DOWNLOADED", "TRUE")
+    } else {
+      cat("Setting APP_DATA_DOWNLOADED environment variable in connect\n")
+      set_connect_envvar("APP_DATA_DOWNLOADED", "TRUE")
+    }
   }
 
   golem::with_golem_options(
