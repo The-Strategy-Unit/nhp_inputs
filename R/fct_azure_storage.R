@@ -6,7 +6,7 @@
 #' @param file The name of the file to download.
 #' @param data_path The path to the app's data directory.
 #' @param inputs_data_version The version of the inputs data to use.
-#' @param ... Additional arguments to pass to `AzureStor::download_adls_file()`.
+#' @param ... Additional arguments to pass to `AzureStor::download_blob()`.
 #'
 #' @return The path to the downloaded file.
 download_provider_data <- function(
