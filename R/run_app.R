@@ -22,12 +22,7 @@ run_app <- function(
     future::plan(future::multicore, workers = 2)
   }
 
-  # check files exist before starting app
-  # TODO: consider more rigorous checks, e.g. specific files exist, or number of files
-  if (!dir.exists(file.path("app_data"))) {
-    cat("Initialising data directory...\n")
-    get_all_data_files()
-  }
+  get_all_data_files()
 
   golem::with_golem_options(
     app = shiny::shinyApp(

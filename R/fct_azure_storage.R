@@ -15,27 +15,30 @@ download_provider_data <- function(
   inputs_data_version = envvars$NHP_INPUTS_DATA_VERSION,
   ...
 ) {
-  fs <- get_adls_fs()
+  cont <- azkit::get_container(
+    envvars$AZ_STORAGE_CONTAINER,
+    envvars$AZ_STORAGE_EP
+  )
   src <- glue::glue("{inputs_data_version}/provider/{file}.parquet")
   dest <- file.path(data_path, glue::glue("{file}.parquet"))
+  dest_etag <- paste0(dest, ".etag")
 
-  AzureStor::download_adls_file(fs, src = src, dest = dest, ...)
+  cat("getting ", src, "\n")
+  etag <- AzureStor::get_storage_properties(cont, blob = src)[["etag"]]
+
+  if (file.exists(dest_etag)) {
+    local_etag <- readLines(dest_etag)
+    if (local_etag == etag) {
+      message("File is up to date: ", dest)
+      return(invisible(dest))
+    }
+  }
+
+  message("Downloading file: ", dest)
+  AzureStor::download_blob(cont, src = src, dest = dest, ...)
+  writeLines(etag, dest_etag)
 
   invisible(dest)
-}
-
-#' Get ADLS Filesystem
-#'
-#' Get the Azure Data Lake Storage filesystem using the endpoint and container
-#' specified in environment variables. (AZ_STORAGE_EP and AZ_STORAGE_CONTAINER)
-#'
-#' @return the adls filesystem
-get_adls_fs <- function() {
-  token <- azkit::get_auth_token()
-
-  envvars$AZ_STORAGE_EP |>
-    AzureStor::adls_endpoint(token = token) |>
-    AzureStor::adls_filesystem(envvars$AZ_STORAGE_CONTAINER)
 }
 
 #' Get All Data Files
