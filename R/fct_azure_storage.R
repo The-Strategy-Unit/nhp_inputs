@@ -26,7 +26,7 @@ download_provider_data <- function(
   cat("getting ", src, "\n")
   etag <- AzureStor::get_storage_properties(cont, blob = src)[["etag"]]
 
-  if (file.exists(dest_etag)) {
+  if (file.exists(dest) && file.exists(dest_etag)) {
     local_etag <- readLines(dest_etag)
     if (local_etag == etag) {
       message("File is up to date: ", dest)
