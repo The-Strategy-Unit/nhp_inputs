@@ -23,7 +23,6 @@ download_provider_data <- function(
   dest <- file.path(data_path, glue::glue("{file}.parquet"))
   dest_etag <- paste0(dest, ".etag")
 
-  cat("getting ", src, "\n")
   etag <- AzureStor::get_storage_properties(cont, blob = src)[["etag"]]
 
   if (file.exists(dest) && file.exists(dest_etag)) {
