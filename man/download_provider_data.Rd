@@ -18,7 +18,7 @@ download_provider_data(
 
 \item{inputs_data_version}{The version of the inputs data to use.}
 
-\item{...}{Additional arguments to pass to `AzureStor::download_adls_file()`.}
+\item{...}{Additional arguments to pass to `AzureStor::download_blob()`.}
 }
 \value{
 The path to the downloaded file.

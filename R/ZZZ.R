@@ -70,18 +70,38 @@ download_params_schema <- function(
   data_path = "app_data",
   app_version = envvars$NHP_INPUTS_DATA_VERSION
 ) {
-  file_path <- file.path(data_path, "params-schema.json")
+  dest <- file.path(data_path, "params-schema.json")
+  dest_etag <- paste0(dest, ".etag")
 
-  params_schema <- httr2::request(
+  req <- httr2::request(
     "https://the-strategy-unit.github.io"
   ) |>
-    httr2::req_url_path("nhp_model", app_version, "params-schema.json") |>
-    httr2::req_perform() |>
-    httr2::resp_body_string()
+    httr2::req_url_path("nhp_model", app_version, "params-schema.json")
 
-  readr::write_lines(params_schema, file_path)
+  if (file.exists(dest) && file.exists(dest_etag)) {
+    etag <- readLines(dest_etag)
+    req <- httr2::req_headers(req, `If-None-Match` = etag)
+  }
 
-  invisible(file_path)
+  resp <- httr2::req_perform(req)
+
+  if (httr2::resp_status(resp) == 304) {
+    message("Using cached params schema")
+    return(invisible(dest))
+  }
+
+  message("Writing params schema")
+  # save the file
+  resp |>
+    httr2::resp_body_string() |>
+    readr::write_lines(dest)
+
+  # save the etag
+  resp |>
+    httr2::resp_header("etag") |>
+    writeLines(dest_etag)
+
+  invisible(dest)
 }
 
 .schema_cache <- new.env()

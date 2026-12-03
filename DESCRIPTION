@@ -70,7 +70,7 @@ Suggests:
 Remotes:
     github::the-strategy-unit/azkit,
     nhp.inputs.selection.app=github::the-strategy-unit/nhp_inputs_selection_app
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-GB
