@@ -42,7 +42,6 @@ mod_population_growth_server <- function(id, params) {
       shiny::bindEvent(params, once = TRUE)
 
     shiny::observe({
-      print(factors())
       params$demographic_adjustment <- factors()
     }) |>
       shiny::bindEvent(input$variant, init())
