@@ -31,7 +31,7 @@ mod_population_growth_ui <- function(id, dataset) {
         collapsible = FALSE,
         width = 8,
         shiny::selectInput(
-          ns("population_projection"),
+          ns("variant"),
           label = "Choose a Projection",
           choices = stats::setNames(names(projections), projections),
           selected = default_projection

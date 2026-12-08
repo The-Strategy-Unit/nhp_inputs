@@ -5,56 +5,25 @@ mod_population_growth_server <- function(id, params) {
   mod_reasons_server(shiny::NS(id, "reasons"), params, "demographic_factors")
 
   shiny::moduleServer(id, function(input, output, session) {
-    load_pop_factors <- function(file) {
-      p <- shiny::req(params)
-      v <- shiny::req(input$population_projection)
-      sy <- stringr::str_sub(p$start_year, 0, 4)
-      ey <- as.character(p$end_year)
+    factors <- shiny::reactive({
+      start_year <- shiny::req(params$start_year)
+      end_year <- shiny::req(params$end_year)
+      dataset <- shiny::req(params$dataset)
+      variant <- shiny::req(input$variant)
 
-      arrow::open_dataset(file.path("app_data", paste0(file, ".parquet"))) |>
-        dplyr::filter(
-          .data$fyear == as.integer(p$start_year),
-          .data$provider == p$dataset,
-          .data$variant == v
-        ) |>
-        dplyr::select(
-          "age",
-          "sex",
-          dplyr::all_of(c("baseline" = sy, "horizon" = ey))
-        ) |>
-        dplyr::collect() |>
-        tidyr::pivot_longer(
-          c("baseline", "horizon"),
-          names_to = "year",
-          values_to = "value"
-        ) |>
-        dplyr::arrange(.data$year, .data$sex, .data$age)
-    }
-
-    factors_to_list <- function(df) {
-      df |>
-        dplyr::summarise(
-          .by = c("year", "sex", "age"),
-          dplyr::across("value", list)
-        ) |>
-        dplyr::group_nest(.data$year, .data$sex) |>
-        dplyr::mutate(
-          dplyr::across("data", \(.x) purrr::map(.x, tibble::deframe))
-        ) |>
-        dplyr::group_nest(.data$year) |>
-        dplyr::mutate(
-          dplyr::across("data", \(.x) purrr::map(.x, tibble::deframe))
-        ) |>
-        tibble::deframe()
-    }
-
-    population_factors <- shiny::reactive({
-      load_pop_factors("demographic_factors")
-    })
-
-    birth_factors <- shiny::reactive({
-      load_pop_factors("birth_factors")
-    })
+      c(
+        list(
+          "variant" = input$variant
+        ),
+        get_demographic_factors(
+          stringr::str_sub(start_year, 1, 4),
+          end_year,
+          dataset,
+          variant
+        )
+      )
+    }) |>
+      shiny::bindEvent(input$variant)
 
     # the initial state might not have values for the population/births section of
     # the demographic_adjustment params entry.
@@ -65,7 +34,7 @@ mod_population_growth_server <- function(id, params) {
     shiny::observe({
       shiny::updateSelectInput(
         session,
-        "population_projection",
+        "variant",
         selected = params$demographic_adjustment$variant
       )
       init(TRUE)
@@ -73,12 +42,8 @@ mod_population_growth_server <- function(id, params) {
       shiny::bindEvent(params, once = TRUE)
 
     shiny::observe({
-      params$demographic_adjustment <- list(
-        "variant" = input$population_projection,
-        "population" = factors_to_list(population_factors()),
-        "births" = factors_to_list(birth_factors())
-      )
+      params$demographic_adjustment <- factors()
     }) |>
-      shiny::bindEvent(input$population_projection, init())
+      shiny::bindEvent(input$variant, init())
   })
 }
