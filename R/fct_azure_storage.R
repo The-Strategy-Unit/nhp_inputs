@@ -58,7 +58,6 @@ get_all_data_files <- function(
   files <- c(
     "age_sex",
     "baseline",
-    "birth_factors",
     "demographic_factors",
     "diagnoses",
     "expat",
