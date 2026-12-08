@@ -24,3 +24,18 @@ get_peers <- function(provider) {
     httr2::req_perform() |>
     httr2::resp_body_json()
 }
+
+
+get_demographic_factors <- function(start_year, end_year, provider, variant) {
+  create_openplan_api_request(
+    "v1",
+    "demographics",
+    "provider",
+    provider,
+    start_year,
+    end_year,
+    variant
+  ) |>
+    httr2::req_perform() |>
+    httr2::resp_body_json()
+}
