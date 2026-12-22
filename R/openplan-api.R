@@ -1,4 +1,4 @@
-create_openplan_api_request <- function(...) {
+create_openplan_api_request <- function(..., data_version = envvars$NHP_INPUTS_DATA_VERSION) {
   uri <- envvars[["OPENPLAN_API_URI"]]
   app_id <- envvars[["OPENPLAN_API_APP_ID"]]
 
@@ -11,6 +11,7 @@ create_openplan_api_request <- function(...) {
   httr2::request(uri) |>
     httr2::req_auth_bearer_token(token) |>
     httr2::req_url_path(...)
+    httr2::req_url_query(version = data_version)
 }
 
 get_peers <- function(provider) {
