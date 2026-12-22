@@ -1,4 +1,7 @@
-create_openplan_api_request <- function(..., data_version = envvars$NHP_INPUTS_DATA_VERSION) {
+create_openplan_api_request <- function(
+  ...,
+  data_version = envvars$NHP_INPUTS_DATA_VERSION
+) {
   uri <- envvars[["OPENPLAN_API_URI"]]
   app_id <- envvars[["OPENPLAN_API_APP_ID"]]
 
