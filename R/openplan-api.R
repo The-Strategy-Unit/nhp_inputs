@@ -10,7 +10,7 @@ create_openplan_api_request <- function(..., data_version = envvars$NHP_INPUTS_D
 
   httr2::request(uri) |>
     httr2::req_auth_bearer_token(token) |>
-    httr2::req_url_path(...)
+    httr2::req_url_path(...) |>
     httr2::req_url_query(version = data_version)
 }
 
